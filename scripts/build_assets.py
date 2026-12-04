@@ -48,21 +48,32 @@ _g(",","00000 00000 00000 00000 00110 00100 01000")
 def text_width(t, pitch):
     return (sum(4 if c == " " else 6 for c in t) - 1) * pitch
 
-def dot_text(t, x, y, pitch, r, fill, delay=None, step=0.012, ghost=UNLIT, cls="fc"):
-    """Render text as dots. delay=None -> static; else per-column entrance delay."""
-    out, col = [], 0
+def dot_path(points, r):
+    """One <path> d-string drawing many circles (far cheaper than one <circle> element each)."""
+    d, k = [], f"{2*r:g}"
+    for cx, cy in points:
+        d.append(f"M{cx - r:.1f} {cy:.1f}a{r:g} {r:g} 0 1 0 {k} 0a{r:g} {r:g} 0 1 0 -{k} 0")
+    return "".join(d)
+
+def dot_text(t, x, y, pitch, r, fill, delay=None, step=0.06, ghost=UNLIT, cls="fc"):
+    """Render text as dots: ONE static ghost path + one lit path per letter (a letter = one animated group)."""
+    out, ghost_pts, col, idx = [], [], 0, 0
     for ch in t.upper():
         if ch == " ":
             col += 4; continue
+        lit = []
         for ry, row in enumerate(G[ch]):
             for rx, bit in enumerate(row):
-                cx, cy = x + (col + rx) * pitch + r, y + ry * pitch + r
-                if bit == "1":
-                    a = f' class="{cls}" style="animation-delay:{delay + (col + rx) * step:.2f}s"' if delay is not None else ""
-                    out.append(f'<circle{a} cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{fill}"/>')
-                elif ghost:
-                    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{ghost}"/>')
-        col += 6
+                p = (x + (col + rx) * pitch + r, y + ry * pitch + r)
+                (lit if bit == "1" else ghost_pts).append(p)
+        if lit:
+            path = f'<path d="{dot_path(lit, r)}" fill="{fill}"/>'
+            if delay is not None:
+                path = f'<g class="{cls}" style="animation-delay:{delay + idx * step:.2f}s">{path}</g>'
+            out.append(path)
+        col += 6; idx += 1
+    if ghost and ghost_pts:
+        out.insert(0, f'<path d="{dot_path(ghost_pts, r)}" fill="{ghost}"/>')
     return "".join(out)
 
 STYLE = (
@@ -72,12 +83,10 @@ STYLE = (
     ".up{animation:up .7s cubic-bezier(.2,.8,.2,1) backwards}"
     "@keyframes up{from{opacity:0;transform:translateY(14px)}}"
     ".g{animation:gb .9s ease-out backwards}@keyframes gb{from{opacity:0}}"
-    ".b{animation:bl 10.4s linear infinite}@keyframes bl{0%,100%{opacity:1}50%{opacity:.4}}"
     ".cur{animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}"
     ".hl{animation:hl 7s ease-in-out infinite}"
     "@keyframes hl{0%,8%,100%{stroke:#2A2A2A}3%{stroke:" + ACC + "}}"
-    ".wv{animation:wv 2.6s ease-in-out infinite}@keyframes wv{0%,100%{fill:#fff}25%{fill:" + ACC + "}}"
-    ".sh{animation:sh 5s ease-in-out infinite}@keyframes sh{from{transform:translateX(-300px)}to{transform:translateX(900px)}}"
+    ".wv{animation:wv 2.6s ease-in-out infinite}@keyframes wv{0%,100%{opacity:1}30%{opacity:.3}}"
     ".wk{transform-box:fill-box;transform-origin:center;animation:wk .5s cubic-bezier(.2,.8,.2,1) backwards}"
     "@keyframes wk{from{transform:scale(0);opacity:0}}"
     ".td{transform-box:fill-box;transform-origin:center;animation:td 1.4s ease-in-out infinite}"
@@ -155,7 +164,7 @@ def hero():
     b.append(sans(66, 200, "I build web apps that solve real problems.", 32, WHITE, 700, -1, extra=up(1.0)))
     b.append(sans(66, 238, "MSc IT student · React, Next.js &amp; Node · shipping real products, end to end.", 17, MUTED, extra=up(1.2)))
     b.append(mono(66, 290, "NOW BUILDING", 13, MUTED, 2.5, extra=up(1.3)))
-    b.append(f'<g class="b">{dot_text("FULL STACK", 66, 306, 5, 1.8, WHITE, delay=1.4, step=0.02)}</g>')
+    b.append(dot_text("FULL STACK", 66, 306, 5, 1.8, WHITE, delay=1.4, step=0.07))
     # terminal card
     cx, cy = 780, 56
     b.append(f'<g {up(0.6)}><rect x="{cx}" y="{cy}" width="360" height="232" rx="18" fill="{CARD}" stroke="{EDGE}" stroke-width="1.5"/>')
@@ -173,9 +182,7 @@ def hero():
     b.append(f'<rect class="cur" x="{cx+44}" y="{y-14}" width="9" height="18" fill="{ACC}"/></g>')
     b.append(f'<g {up(1.5)}><circle cx="788" cy="322" r="5" fill="{ACC}"/>{sans(804, 327, "Open to collaborations · India", 15, MUTED)}</g>')
     # glow track
-    x = 50
-    while x <= 1150:
-        b.append(f'<circle cx="{x}" cy="420" r="2" fill="rgba(255,255,255,.15)"/>'); x += 22
+    b.append(f'<path d="{dot_path([(x, 420) for x in range(50, 1151, 22)], 2)}" fill="rgba(255,255,255,.15)"/>')
     b.append(f'<circle r="26" fill="url(#glow)" opacity=".55"><animateMotion dur="8s" begin="1.8s" repeatCount="indefinite" path="M50 420 L1150 420"/><set attributeName="opacity" to="0" dur="1.8s"/></circle>')
     b.append(f'<circle r="5" fill="#fff"><animateMotion dur="8s" begin="1.8s" repeatCount="indefinite" path="M50 420 L1150 420"/><set attributeName="opacity" to="0" dur="1.8s"/></circle>')
     defs = grid_defs() + f'<radialGradient id="glow"><stop offset="0" stop-color="{ACC}" stop-opacity=".9"/><stop offset="1" stop-color="{ACC}" stop-opacity="0"/></radialGradient>'
@@ -192,7 +199,7 @@ def stats(repos):
     for i, (n, label) in enumerate(items):
         cx = 150 + i * 300
         s = str(n); pitch = 6.4
-        b.append(dot_text(s, cx - text_width(s, pitch) / 2 - 1, 33.2, pitch, 2.3, ACC if i == 3 else WHITE, delay=0.3 + i * 0.2, step=0.03))
+        b.append(dot_text(s, cx - text_width(s, pitch) / 2 - 1, 33.2, pitch, 2.3, ACC if i == 3 else WHITE, delay=0.3 + i * 0.2))
         b.append(mono(cx, 120, label, 13, MUTED, 2, "middle"))
         if i: b.append(f'<line x1="{i*300}" y1="32" x2="{i*300}" y2="118" stroke="#222" stroke-dasharray="2 5"/>')
     return svg(1200, 150, "".join(b), f"{n_repos} public repos, {n_live} live demos, {n_stars} GitHub stars, {n_lang} languages used")
@@ -216,11 +223,10 @@ def cards():
     (ASSETS / "projects").mkdir(parents=True, exist_ok=True)
     for slug, title, sub, bullets, foot in CARDS:
         b = [f'<rect x="1" y="1" width="578" height="248" rx="21" fill="none" stroke="#242424" stroke-width="1.5"/>',
-             f'<rect class="sh" x="0" y="0" width="90" height="250" fill="#fff" opacity=".04"/>',
              '<rect x="24" y="24" width="64" height="64" rx="16" fill="#161616"/>']
         for i in range(6):
             b.append(f'<circle class="wv" cx="{40+(i%3)*16}" cy="{47+(i//3)*16}" r="3.4" fill="#fff" style="animation-delay:{i*.22:.2f}s"/>')
-        b.append(dot_text(title, 107, 32, 3.6, 1.3, WHITE, delay=0.2, step=0.01))
+        b.append(dot_text(title, 107, 32, 3.6, 1.3, WHITE, delay=0.2))
         b.append(sans(107, 80, escape(sub), 16, MUTED))
         for i, t in enumerate(bullets):
             y = 126 + i * 28
@@ -269,11 +275,11 @@ def contrib():
         best = max(best, run)
     top_day = max(days, key=lambda t: t[1])
     b = [mono(66, 52, "CONTRIBUTIONS · LAST 12 MONTHS", 13, MUTED, 2.5),
-         dot_text(f"{total:,}", 64, 68, 6.2, 2.2, WHITE, delay=0.3, step=0.02),
+         dot_text(f"{total:,}", 64, 68, 6.2, 2.2, WHITE, delay=0.3),
          mono(66, 122, "TOTAL", 11, MUTED, 1.6)]
     for cx, val, label, col in [(720, cur, "CURRENT STREAK", ACC), (880, best, "LONGEST STREAK", WHITE), (1040, top_day[1], "BEST DAY", WHITE)]:
         s = str(val)
-        b.append(dot_text(s, cx - text_width(s, 4.2) / 2, 70, 4.2, 1.5, col, delay=0.5, step=0.03))
+        b.append(dot_text(s, cx - text_width(s, 4.2) / 2, 70, 4.2, 1.5, col, delay=0.5))
         b.append(mono(cx, 122, label, 11, MUTED, 1.6, "middle"))
     # month labels
     ncols = max((d - first).days // 7 for d, _, _ in days) + 1
@@ -286,15 +292,16 @@ def contrib():
                 b.append(mono(round(x - 10), 160, d.strftime("%b").upper(), 11, DIM, 0.5, weight=400))
                 last_x = x
     # grid
-    wk = {}
+    wk = {}  # week column -> level -> [points]; drawn as one path per (week, level)
     for d, c, lv in days:
         col = (d - first).days // 7; row = (d.weekday() + 1) % 7
         cx, cy = gx0 + 10.25 + col * gap, gy0 + 10.25 + row * gap
-        wk.setdefault(col, []).append(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R*scale[lv]:.2f}" fill="{colors[lv]}"><title>{c} on {d.isoformat()}</title></circle>')
+        wk.setdefault(col, {}).setdefault(lv, []).append((cx, cy))
         if d == days[-1][0]:
             tday = f'<circle class="td" cx="{cx:.2f}" cy="{cy:.2f}" r="{R}" fill="none" stroke="{ACC_HI}" stroke-width="2"/>'
     for col in sorted(wk):
-        b.append(f'<g class="wk" style="animation-delay:{0.2 + col*0.03:.2f}s">{"".join(wk[col])}</g>')
+        paths = "".join(f'<path d="{dot_path(pts, round(R * scale[lv], 2))}" fill="{colors[lv]}"/>' for lv, pts in sorted(wk[col].items()))
+        b.append(f'<g class="wk" style="animation-delay:{0.2 + col*0.03:.2f}s">{paths}</g>')
     b.append(tday)
     b.append(f'<rect class="gl" x="0" y="{gy0}" width="160" height="{7*gap}" fill="url(#gl)"/>')
     # legend
@@ -311,9 +318,32 @@ def footer():
     t = "THANKS FOR VISITING"
     pitch = 4.4
     w = text_width(t, pitch)
-    b = [dot_text(t, (640 - w) / 2, 34, pitch, 1.9, ACC, delay=0.2, step=0.012),
+    b = [dot_text(t, (640 - w) / 2, 34, pitch, 1.9, ACC, delay=0.2),
          sans(320, 104, "Star a repo, open an issue, or just say hi.", 15, MUTED, 400, 0, "middle")]
     return svg(640, 130, "".join(b), "Thanks for visiting", rx=24)
+
+# ---------------------------------------------------------------- avatar (profile picture source)
+def avatar():
+    import math
+    S, c = 500, 250
+    b = [f'<rect width="{S}" height="{S}" fill="{BG}"/>', f'<rect width="{S}" height="{S}" fill="url(#grid)"/>']
+    n = 90
+    for i in range(n):
+        a = -math.pi / 2 + 2 * math.pi * i / n
+        x, y = c + 222 * math.cos(a), c + 222 * math.sin(a)
+        lit = i < int(n * 0.72)
+        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3.6 if lit else 2.6}" fill="{ACC if lit else "#262626"}" opacity="{0.35 + 0.65 * i / (n * 0.72) if lit else 1:.2f}"/>')
+    pitch, r = 29, 11
+    w = text_width("BK", pitch)
+    x0, y0 = c - w / 2 - 2, c - 7 * pitch / 2 + 2
+    b.append(dot_text("B", x0, y0, pitch, r, WHITE, ghost="rgba(255,255,255,.07)"))
+    b.append(dot_text("K", x0 + 6 * pitch, y0, pitch, r, ACC, ghost="rgba(255,255,255,.07)"))
+    top = (c, c - 222)
+    b.append(f'<g><circle r="22" fill="url(#glow)" opacity=".7"/><circle r="5.5" fill="#fff"/>'
+             f'<animateMotion dur="8s" repeatCount="indefinite" path="M{c} {c-222} A222 222 0 1 1 {c-0.01} {c-222}"/></g>')
+    defs = grid_defs() + f'<radialGradient id="glow"><stop offset="0" stop-color="{ACC}" stop-opacity=".9"/><stop offset="1" stop-color="{ACC}" stop-opacity="0"/></radialGradient>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{S}" height="{S}" viewBox="0 0 {S} {S}" role="img" aria-label="BK logo">'
+            f'<title>BK logo</title><defs>{defs}</defs>{"".join(b)}</svg>')
 
 # ---------------------------------------------------------------- main
 def write(name, content):
@@ -326,4 +356,4 @@ if __name__ == "__main__":
     write("stats.svg", stats(get_repos()))
     write("contrib.svg", contrib())
     if mode == "all":
-        write("hero.svg", hero()); write("stack.svg", stack()); write("footer.svg", footer()); cards(); print("wrote projects/*")
+        write("hero.svg", hero()); write("stack.svg", stack()); write("footer.svg", footer()); write("avatar.svg", avatar()); cards(); print("wrote projects/*")
