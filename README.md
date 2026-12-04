@@ -18,39 +18,37 @@
 - Right now: **LMS, ESG and ERP platforms** (Capacity Connect for SIH, EcoSphere, VendorBridge), plus **Flutter** apps on the side.
 - Always learning, always building. Open to internships, collaborations and good conversations.
 
-<p align="center">
-  <img src="assets/stats.svg" alt="38 public repos, 16 live demos, 28 GitHub stars, 7 languages used" width="100%" />
-</p>
+<img src="assets/stats.svg" alt="Public repos, live demos, GitHub stars and languages used" width="100%" />
 
 ## Things I've built
 
 <p align="center">
-  <a href="https://github.com/bhaumik-1910/capacity-connect_sih"><img src="assets/project-capacity-connect.svg" alt="Capacity Connect: learning management and capacity-building platform for SIH" width="49%" /></a>
-  <a href="https://github.com/bhaumik-1910/EcoSphere-ESG-Management-Platform"><img src="assets/project-ecosphere.svg" alt="EcoSphere: AI-powered ESG management platform" width="49%" /></a>
+  <a href="https://github.com/bhaumik-1910/capacity-connect_sih"><img src="assets/projects/capacity-connect.svg" alt="Capacity Connect: learning platform built for SIH" width="49%" /></a>
+  <a href="https://github.com/bhaumik-1910/EcoSphere-ESG-Management-Platform"><img src="assets/projects/ecosphere.svg" alt="EcoSphere: AI-powered ESG management platform" width="49%" /></a>
 </p>
 <p align="center">
-  <a href="https://github.com/bhaumik-1910/VendorBridge"><img src="assets/project-vendorbridge.svg" alt="VendorBridge: procurement and vendor management ERP" width="49%" /></a>
-  <a href="https://github.com/bhaumik-1910/Rental-Management-System"><img src="assets/project-rental-management.svg" alt="Rental Management: bookings, returns, deposits and late fees" width="49%" /></a>
+  <a href="https://github.com/bhaumik-1910/VendorBridge"><img src="assets/projects/vendorbridge.svg" alt="VendorBridge: procurement and vendor management ERP" width="49%" /></a>
+  <a href="https://github.com/bhaumik-1910/Rental-Management-System"><img src="assets/projects/rental-management.svg" alt="Rental Management: full rental flow, customer to admin" width="49%" /></a>
 </p>
 <p align="center">
-  <a href="https://github.com/bhaumik-1910/GlobeTrotter"><img src="assets/project-globetrotter.svg" alt="GlobeTrotter: multi-city travel planner" width="49%" /></a>
-  <a href="https://github.com/bhaumik-1910/Cyber-Guard"><img src="assets/project-cyber-guard.svg" alt="Cyber Guard: cybersecurity monitoring app" width="49%" /></a>
+  <a href="https://github.com/bhaumik-1910/GlobeTrotter"><img src="assets/projects/globetrotter.svg" alt="GlobeTrotter: personalized travel planning platform" width="49%" /></a>
+  <a href="https://github.com/bhaumik-1910/Cyber-Guard"><img src="assets/projects/cyber-guard.svg" alt="Cyber Guard: cybersecurity monitoring app" width="49%" /></a>
 </p>
 
 <p align="center"><a href="https://github.com/bhaumik-1910?tab=repositories">See all repositories →</a></p>
 
 ## Tech I use
 
-<p align="center">
-  <img src="assets/stack.svg" alt="Stack. Frontend: HTML5, CSS3, JavaScript, TypeScript, React, Next.js, Redux, Tailwind, Vite. Mobile: Flutter, Dart. Backend: Node.js, Express, PHP. Database: MySQL, MongoDB. Infra: Firebase, AWS, Vercel, Netlify, Git." width="100%" />
-</p>
+<img src="assets/stack.svg" alt="Stack. Frontend: HTML5, CSS3, JavaScript, TypeScript, React, Next.js, Redux, Tailwind, Vite. Mobile: Flutter, Dart. Backend: Node.js, Express, PHP, REST APIs. Database: MySQL, MongoDB, SQLite. Infra: Firebase, AWS, Vercel, Netlify, Git, GitHub." width="100%" />
+
+<details>
+<summary><b>Also comfortable with</b></summary>
+<br>
+Responsive UI · WebSockets (real-time apps) · REST API integration · JSON · Flutter API and image upload · Authentication forms · Dashboards and charts · Vercel deployments
+</details>
 
 ## Contributions
 
-<p align="center">
-  <img src="assets/contrib.svg" alt="Animated dot-matrix of my GitHub contributions over the last 12 months" width="100%" />
-</p>
+<img src="assets/contrib.svg" alt="Animated dot-matrix of my GitHub contributions over the last 12 months" width="100%" />
 
-<p align="center">
-  <img src="assets/footer.svg" alt="Thanks for visiting" width="100%" />
-</p>
+<p align="center"><br><img src="assets/footer.svg" alt="Thanks for visiting" width="420" /></p>
